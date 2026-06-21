@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STAR — Khám Phá Bản Thân</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Raleway:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+
+/* ===== RESET & BASE ===== */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+  --gold: #f0c060;
+  --gold-light: #ffe8a0;
+  --blue-deep: #080820;
+  --blue-mid: #0d1545;
+  --purple: #1a0a3a;
+  --glow: rgba(240,192,96,0.3);
+  --white: #f0eeff;
+  --card-bg: rgba(255,255,255,0.05);
+  --card-border: rgba(240,192,96,0.2);
+}
+
+body {
+  font-family: 'Raleway', sans-serif;
+  background: var(--blue-deep);
+  color: var(--white);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ===== CANVAS SAO NỀN ===== */
+#starCanvas {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ===== CÁC TRANG ===== */
+.page {
+  display: none;
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  padding: 30px 20px;
+}
+.page.active { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+
+/* ===== TRANG 1: INTRO ===== */
+#page-intro {
+  text-align: center;
+  gap: 30px;
+}
+
+.solar-system {
+  position: relative;
+  width: 220px;
+  height: 220px;
+  margin: 0 auto;
+}
+
+.sun {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  width: 50px; height: 50px;
+  background: radial-gradient(circle, #ffe066, #f0a020);
+  border-radius: 50%;
+  box-shadow: 0 0 30px #f0a020, 0 0 60px rgba(240,160,32,0.4);
+  animation: pulse-sun 2s ease-in-out infinite;
+}
+
+@keyframes pulse-sun {
+  0%,100% { box-shadow: 0 0 30px #f0a020, 0 0 60px rgba(240,160,32,0.4); }
+  50% { box-shadow: 0 0 50px #ffe066, 0 0 100px rgba(240,160,32,0.6); }
+}
+
+.orbit {
+  position: absolute;
+  top: 50%; left: 50%;
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 50%;
+  transform: translate(-50%,-50%);
+  animation: spin linear infinite;
+}
+
+.orbit::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  top: -5px; left: 50%;
+  transform: translateX(-50%);
+}
+
+.orbit-1 { width: 90px; height: 90px; animation-duration: 5s; }
+.orbit-1::after { width: 10px; height: 10px; background: #a0c8ff; box-shadow: 0 0 8px #a0c8ff; }
+
+.orbit-2 { width: 130px; height: 130px; animation-duration: 9s; }
+.orbit-2::after { width: 13px; height: 13px; background: #ff9966; box-shadow: 0 0 8px #ff9966; }
+
+.orbit-3 { width: 180px; height: 180px; animation-duration: 15s; }
+.orbit-3::after { width: 11px; height: 11px; background: #66ddaa; box-shadow: 0 0 8px #66ddaa; }
+
+@keyframes spin { from { transform: translate(-50%,-50%) rotate(0deg); } to { transform: translate(-50%,-50%) rotate(360deg); } }
+
+.intro-title {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(2rem, 6vw, 3.5rem);
+  color: var(--gold);
+  text-shadow: 0 0 30px var(--glow);
+  letter-spacing: 4px;
+}
+
+.intro-sub {
+  font-size: 1rem;
+  color: rgba(240,238,255,0.7);
+  font-weight: 300;
+  letter-spacing: 2px;
+  max-width: 400px;
+  line-height: 1.8;
+}
+
+/* ===== BUTTONS ===== */
+.btn {
+  padding: 14px 40px;
+  border: 1.5px solid var(--gold);
+  border-radius: 50px;
+  background: transparent;
+  color: var(--gold);
+  font-family: 'Cinzel', serif;
+  font-size: 1rem;
+  letter-spacing: 3px;
+  cursor: pointer;
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+.btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--gold);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s;
+  z-index: -1;
+}
+.btn:hover { color: var(--blue-deep); }
+.btn:hover::before { transform: scaleX(1); }
+
+.btn-back {
+  padding: 8px 20px;
+  border: 1px solid rgba(240,192,96,0.4);
+  border-radius: 50px;
+  background: transparent;
+  color: rgba(240,192,96,0.7);
+  font-family: 'Raleway', sans-serif;
+  font-size: 0.85rem;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: all 0.3s;
+  margin-bottom: 20px;
+  align-self: flex-start;
+}
+.btn-back:hover { border-color: var(--gold); color: var(--gold); }
+
+/* ===== CARD ===== */
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 20px;
+  padding: 35px;
+  backdrop-filter: blur(12px);
+  width: 100%;
+  max-width: 480px;
+}
+
+.card-title {
+  font-family: 'Cinzel', serif;
+  color: var(--gold);
+  font-size: 1.4rem;
+  margin-bottom: 25px;
+  text-align: center;
+  letter-spacing: 2px;
+}
+
+/* ===== INPUT ===== */
+.input-group {
+  margin-bottom: 18px;
+}
+.input-group label {
+  display: block;
+  font-size: 0.8rem;
+  letter-spacing: 2px;
+  color: rgba(240,238,255,0.6);
+  margin-bottom: 8px;
+  text-transform: uppercase;
+}
+.input-group input {
+  width: 100%;
+  padding: 12px 18px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(240,192,96,0.25);
+  border-radius: 12px;
+  color: var(--white);
+  font-family: 'Raleway', sans-serif;
+  font-size: 0.95rem;
+  transition: border-color 0.3s;
+  outline: none;
+}
+.input-group input:focus { border-color: var(--gold); }
+.input-group input::placeholder { color: rgba(240,238,255,0.3); }
+
+.tab-switch {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 25px;
+}
+.tab-btn {
+  flex: 1;
+  padding: 10px;
+  border: 1px solid rgba(240,192,96,0.3);
+  border-radius: 10px;
+  background: transparent;
+  color: rgba(240,238,255,0.5);
+  font-family: 'Raleway', sans-serif;
+  font-size: 0.85rem;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+.tab-btn.active {
+  background: rgba(240,192,96,0.15);
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.msg { text-align: center; font-size: 0.85rem; margin-top: 15px; padding: 10px; border-radius: 10px; }
+.msg.success { color: #90ee90; background: rgba(144,238,144,0.1); }
+.msg.error { color: #ff6b6b; background: rgba(255,107,107,0.1); }
+
+/* ===== TRANG 3: MENU ===== */
+#page-menu { gap: 25px; }
+
+.menu-greeting {
+  font-family: 'Cinzel', serif;
+  color: var(--gold);
+  font-size: 1.1rem;
+  letter-spacing: 2px;
+  text-align: center;
+}
+
+.menu-sub {
+  color: rgba(240,238,255,0.5);
+  font-size: 0.85rem;
+  letter-spacing: 1px;
+  text-align: center;
+}
+
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+  width: 100%;
+  max-width: 750px;
+}
+
+.menu-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 20px;
+  padding: 35px 25px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.35s;
+  position: relative;
+  overflow: hidden;
+}
+.menu-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(240,192,96,0.08), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.menu-card:hover { transform: translateY(-6px); border-color: var(--gold); }
+.menu-card:hover::before { opacity: 1; }
+
+.menu-icon { font-size: 3.5rem; margin-bottom: 15px; }
+.menu-card h3 { font-family: 'Cinzel', serif; color: var(--gold); font-size: 1rem; letter-spacing: 2px; margin-bottom: 8px; }
+.menu-card p { font-size: 0.8rem; color: rgba(240,238,255,0.5); line-height: 1.6; }
+
+.logout-btn {
+  background: transparent;
+  border: none;
+  color: rgba(240,238,255,0.3);
+  font-size: 0.8rem;
+  cursor: pointer;
+  letter-spacing: 1px;
+  transition: color 0.3s;
+  font-family: 'Raleway', sans-serif;
+}
+.logout-btn:hover { color: #ff6b6b; }
+
+/* ===== TRANG CON ===== */
+.sub-page { gap: 20px; }
+.sub-page .card { max-width: 600px; }
+
+.result-box {
+  background: rgba(240,192,96,0.05);
+  border: 1px solid rgba(240,192,96,0.2);
+  border-radius: 16px;
+  padding: 25px;
+  margin-top: 20px;
+  animation: fadeIn 0.5s ease;
+}
+
+@keyframes fadeIn { from { opacity:0; transform: translateY(10px); } to { opacity:1; transform: translateY(0); } }
+
+.result-emoji { font-size: 4rem; text-align: center; margin-bottom: 10px; }
+.result-title { font-family: 'Cinzel', serif; color: var(--gold); font-size: 1.3rem; text-align: center; margin-bottom: 12px; }
+.result-section { margin-top: 14px; }
+.result-section h4 { color: var(--gold-light); font-size: 0.8rem; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 6px; }
+.result-section p { font-size: 0.9rem; color: rgba(240,238,255,0.8); line-height: 1.7; }
+
+.compat-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.tag { padding: 4px 12px; border-radius: 20px; font-size: 0.78rem; }
+.tag.good { background: rgba(144,238,144,0.15); color: #90ee90; border: 1px solid rgba(144,238,144,0.3); }
+.tag.bad { background: rgba(255,107,107,0.1); color: #ff8888; border: 1px solid rgba(255,107,107,0.25); }
+
+.date-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+
+/* ===== TAROT ===== */
+.topic-grid { display: flex; flex-wrap: wrap; gap: 10px; margin: 15px 0; }
+.topic-btn {
+  padding: 8px 16px;
+  border: 1px solid rgba(240,192,96,0.3);
+  border-radius: 20px;
+  background: transparent;
+  color: rgba(240,238,255,0.6);
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: all 0.25s;
+  font-family: 'Raleway', sans-serif;
+}
+.topic-btn:hover, .topic-btn.active { border-color: var(--gold); color: var(--gold); background: rgba(240,192,96,0.1); }
+
+.tarot-deck {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  margin: 20px 0;
+}
+
+.tarot-pick {
+  width: 70px; height: 110px;
+  background: linear-gradient(135deg, #1a1050, #2a1060);
+  border: 2px solid rgba(240,192,96,0.3);
+  border-radius: 10px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.8rem;
+  transition: all 0.3s;
+  position: relative;
+}
+.tarot-pick:hover:not(.picked):not(.flipped) { transform: translateY(-8px); border-color: var(--gold); box-shadow: 0 8px 20px rgba(240,192,96,0.2); }
+.tarot-pick.picked { border-color: var(--gold); background: linear-gradient(135deg, #2a1a70, #3a1a80); }
+.tarot-pick.flipped { cursor: default; }
+
+.tarot-results { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 15px; margin-top: 20px; }
+.tarot-result-card {
+  background: rgba(240,192,96,0.05);
+  border: 1px solid rgba(240,192,96,0.2);
+  border-radius: 14px;
+  padding: 18px;
+  text-align: center;
+  animation: fadeIn 0.5s ease;
+}
+.tarot-result-card .t-emoji { font-size: 2.5rem; margin-bottom: 8px; }
+.tarot-result-card .t-name { font-family: 'Cinzel', serif; color: var(--gold); font-size: 0.85rem; margin-bottom: 6px; }
+.tarot-result-card .t-pos { font-size: 0.72rem; color: rgba(240,238,255,0.5); margin-bottom: 6px; letter-spacing: 1px; }
+.tarot-result-card .t-mean { font-size: 0.82rem; color: rgba(240,238,255,0.8); line-height: 1.5; }
+
+/* ===== LỊCH SỬ ===== */
+.history-list { list-style: none; }
+.history-list li {
+  padding: 10px 15px;
+  border-bottom: 1px solid rgba(240,192,96,0.1);
+  font-size: 0.85rem;
+  color: rgba(240,238,255,0.7);
+  display: flex; gap: 10px; align-items: flex-start;
+}
+.history-list li:last-child { border-bottom: none; }
+.history-list li::before { content: '✦'; color: var(--gold); font-size: 0.7rem; margin-top: 2px; }
+
+.clear-btn {
+  background: transparent;
+  border: 1px solid rgba(255,107,107,0.3);
+  color: rgba(255,107,107,0.7);
+  padding: 8px 20px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  cursor: pointer;
+  font-family: 'Raleway', sans-serif;
+  transition: all 0.3s;
+  margin-top: 15px;
+}
+.clear-btn:hover { border-color: #ff6b6b; color: #ff6b6b; }
+
+</style>
+</head>
+<body>
+
+<canvas id="starCanvas"></canvas>
+
+<!-- ===== TRANG 1: INTRO ===== -->
+<div id="page-intro" class="page active">
+  <div class="solar-system">
+    <div class="sun"></div>
+    <div class="orbit orbit-1"></div>
+    <div class="orbit orbit-2"></div>
+    <div class="orbit orbit-3"></div>
+  </div>
+  <h1 class="intro-title">✦ STAR ✦</h1>
+  <p class="intro-sub">Bạn là ngôi sao nào trong vũ trụ?<br>Hãy để các vì sao tiết lộ bí mật về bản thân bạn.</p>
+  <button class="btn" onclick="goTo('page-auth')">✦ BẮT ĐẦU ✦</button>
+</div>
+
+<!-- ===== TRANG 2: ĐĂNG NHẬP / ĐĂNG KÝ ===== -->
+<div id="page-auth" class="page">
+  <div class="card">
+    <div class="card-title">✦ CỔNG VŨ TRỤ ✦</div>
+    <div class="tab-switch">
+      <button class="tab-btn active" id="tab-login" onclick="switchTab('login')">Đăng nhập</button>
+      <button class="tab-btn" id="tab-register" onclick="switchTab('register')">Đăng ký</button>
+    </div>
+
+    <div id="form-login">
+      <div class="input-group">
+        <label>Tên người dùng</label>
+        <input type="text" id="login-user" placeholder="Nhập tên của bạn">
+      </div>
+      <div class="input-group">
+        <label>Mật khẩu</label>
+        <input type="password" id="login-pass" placeholder="Nhập mật khẩu">
+      </div>
+      <button class="btn" style="width:100%" onclick="dangNhap()">Đăng nhập</button>
+    </div>
+
+    <div id="form-register" style="display:none">
+      <div class="input-group">
+        <label>Tên người dùng</label>
+        <input type="text" id="reg-user" placeholder="Nhập tên của bạn">
+      </div>
+      <div class="input-group">
+        <label>Mật khẩu</label>
+        <input type="password" id="reg-pass" placeholder="Tối thiểu 4 ký tự">
+      </div>
+      <button class="btn" style="width:100%" onclick="dangKy()">Đăng ký</button>
+    </div>
+
+    <div id="auth-msg"></div>
+  </div>
+</div>
+
+<!-- ===== TRANG 3: MENU ===== -->
+<div id="page-menu" class="page">
+  <p class="menu-greeting">Xin chào, <span id="menu-name" style="color:var(--gold-light)"></span> ✦</p>
+  <p class="menu-sub">Chọn điều bạn muốn khám phá hôm nay</p>
+  <div class="menu-grid">
+    <div class="menu-card" onclick="goTo('page-zodiac')">
+      <div class="menu-icon">♈</div>
+      <h3>CUNG HOÀNG ĐẠO</h3>
+      <p>Khám phá tính cách, ưu điểm và những cung hợp với bạn</p>
+    </div>
+    <div class="menu-card" onclick="goTo('page-numerology')">
+      <div class="menu-icon">🔢</div>
+      <h3>THẦN SỐ HỌC</h3>
+      <p>Tìm hiểu số chủ đạo và vận số của năm hiện tại</p>
+    </div>
+    <div class="menu-card" onclick="goTo('page-tarot')">
+      <div class="menu-icon">🔮</div>
+      <h3>TAROT</h3>
+      <p>Rút 3 lá bài theo chủ đề bạn muốn tìm câu trả lời</p>
+    </div>
+    <div class="menu-card" onclick="goTo('page-history')">
+      <div class="menu-icon">📜</div>
+      <h3>LỊCH SỬ</h3>
+      <p>Xem lại những lần khám phá trước của bạn</p>
+    </div>
+  </div>
+  <button class="logout-btn" onclick="dangXuat()">⎋ Đăng xuất</button>
+</div>
+
+<!-- ===== TRANG 4: CUNG HOÀNG ĐẠO ===== -->
+<div id="page-zodiac" class="page sub-page">
+  <button class="btn-back" onclick="goTo('page-menu')">← Quay lại</button>
+  <div class="card">
+    <div class="card-title">♈ CUNG HOÀNG ĐẠO</div>
+    <div class="date-row">
+      <div class="input-group">
+        <label>Ngày</label>
+        <input type="number" id="z-ngay" placeholder="1-31" min="1" max="31">
+      </div>
+      <div class="input-group">
+        <label>Tháng</label>
+        <input type="number" id="z-thang" placeholder="1-12" min="1" max="12">
+      </div>
+      <div class="input-group">
+        <label>Năm</label>
+        <input type="number" id="z-nam" placeholder="VD: 2000">
+      </div>
+    </div>
+    <button class="btn" style="width:100%" onclick="xemCung()">✦ Xem kết quả</button>
+    <div id="zodiac-result"></div>
+  </div>
+</div>
+
+<!-- ===== TRANG 5: THẦN SỐ HỌC ===== -->
+<div id="page-numerology" class="page sub-page">
+  <button class="btn-back" onclick="goTo('page-menu')">← Quay lại</button>
+  <div class="card">
+    <div class="card-title">🔢 THẦN SỐ HỌC</div>
+    <div class="date-row">
+      <div class="input-group">
+        <label>Ngày</label>
+        <input type="number" id="n-ngay" placeholder="1-31" min="1" max="31">
+      </div>
+      <div class="input-group">
+        <label>Tháng</label>
+        <input type="number" id="n-thang" placeholder="1-12" min="1" max="12">
+      </div>
+      <div class="input-group">
+        <label>Năm</label>
+        <input type="number" id="n-nam" placeholder="VD: 2000">
+      </div>
+    </div>
+    <button class="btn" style="width:100%" onclick="tinhThanSo()">✦ Tính số chủ đạo</button>
+    <div id="numerology-result"></div>
+  </div>
+</div>
+
+<!-- ===== TRANG 6: TAROT ===== -->
+<div id="page-tarot" class="page sub-page">
+  <button class="btn-back" onclick="goTo('page-menu')">← Quay lại</button>
+  <div class="card" style="max-width:680px">
+    <div class="card-title">🔮 TAROT</div>
+
+    <p style="font-size:0.85rem;color:rgba(240,238,255,0.6);margin-bottom:12px;letter-spacing:1px">1. Chọn chủ đề:</p>
+    <div class="topic-grid" id="topic-grid">
+      <button class="topic-btn" onclick="chonChuDe('Tình cảm','❤️')">❤️ Tình cảm</button>
+      <button class="topic-btn" onclick="chonChuDe('Sự nghiệp','💼')">💼 Sự nghiệp</button>
+      <button class="topic-btn" onclick="chonChuDe('Tiền bạc','💰')">💰 Tiền bạc</button>
+      <button class="topic-btn" onclick="chonChuDe('Học tập','📚')">📚 Học tập</button>
+      <button class="topic-btn" onclick="chonChuDe('Gia đình','🏠')">🏠 Gia đình</button>
+    </div>
+
+    <div id="tarot-chude-display" style="display:none">
+      <p style="font-size:0.85rem;color:rgba(240,238,255,0.6);margin:15px 0 8px;letter-spacing:1px">2. Chọn 3 lá bài (nhấn vào lá bạn cảm thấy):</p>
+      <div class="tarot-deck" id="tarot-deck"></div>
+      <div id="tarot-result"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TRANG 7: LỊCH SỬ ===== -->
+<div id="page-history" class="page sub-page">
+  <button class="btn-back" onclick="goTo('page-menu')">← Quay lại</button>
+  <div class="card">
+    <div class="card-title">📜 LỊCH SỬ CỦA BẠN</div>
+    <div id="history-content"></div>
+    <button class="clear-btn" onclick="xoaLichSu()">🗑 Xóa lịch sử</button>
+  </div>
+</div>
+
+<script>
+
+/* =====================
+   DATABASE (localStorage)
+===================== */
+
+function layUsers() { return JSON.parse(localStorage.getItem('star_users') || '[]'); }
+function luuUsers(u) { localStorage.setItem('star_users', JSON.stringify(u)); }
+function laySession() { return localStorage.getItem('star_session'); }
+function luuSession(u) { localStorage.setItem('star_session', u); }
+function xoaSession() { localStorage.removeItem('star_session'); }
+function layLichSu() { return JSON.parse(localStorage.getItem('star_history_' + laySession()) || '[]'); }
+function luuLichSu(nd) {
+  if(!laySession()) return;
+  let h = layLichSu();
+  h.unshift(new Date().toLocaleString('vi-VN') + ' — ' + nd);
+  if(h.length > 50) h = h.slice(0,50);
+  localStorage.setItem('star_history_' + laySession(), JSON.stringify(h));
+}
+
+/* =====================
+   ĐIỀU HƯỚNG
+===================== */
+
+function goTo(pageId) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(pageId).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+/* =====================
+   ĐĂNG KÝ / ĐĂNG NHẬP
+===================== */
+
+function switchTab(tab) {
+  document.getElementById('form-login').style.display = tab === 'login' ? 'block' : 'none';
+  document.getElementById('form-register').style.display = tab === 'register' ? 'block' : 'none';
+  document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+  document.getElementById('tab-register').classList.toggle('active', tab === 'register');
+  document.getElementById('auth-msg').innerHTML = '';
+}
+
+function showMsg(msg, type) {
+  document.getElementById('auth-msg').innerHTML = `<div class="msg ${type}">${msg}</div>`;
+}
+
+function dangKy() {
+  const user = document.getElementById('reg-user').value.trim();
+  const pass = document.getElementById('reg-pass').value;
+  if(!user || !pass) return showMsg('Vui lòng nhập đầy đủ!', 'error');
+  if(pass.length < 4) return showMsg('Mật khẩu phải có ít nhất 4 ký tự!', 'error');
+  let users = layUsers();
+  if(users.find(u => u.name === user)) return showMsg('Tên này đã tồn tại!', 'error');
+  users.push({ name: user, pass: pass });
+  luuUsers(users);
+  showMsg('Đăng ký thành công! Hãy đăng nhập.', 'success');
+  switchTab('login');
+  document.getElementById('login-user').value = user;
+}
+
+function dangNhap() {
+  const user = document.getElementById('login-user').value.trim();
+  const pass = document.getElementById('login-pass').value;
+  if(!user || !pass) return showMsg('Vui lòng nhập đầy đủ!', 'error');
+  let users = layUsers();
+  const found = users.find(u => u.name === user && u.pass === pass);
+  if(!found) return showMsg('Sai tên hoặc mật khẩu!', 'error');
+  luuSession(user);
+  document.getElementById('menu-name').textContent = user;
+  goTo('page-menu');
+}
+
+function dangXuat() {
+  xoaSession();
+  document.getElementById('login-user').value = '';
+  document.getElementById('login-pass').value = '';
+  goTo('page-auth');
+}
+
+/* =====================
+   DỮ LIỆU CUNG
+===================== */
+
+const cuNgData = [
+  { ten:"Ma Kết", emoji:"♑", nd:[{m:12,d:22},{m:1,d:19}], tc:"Kiên trì, có trách nhiệm, tham vọng và thực tế. Bạn luôn hướng đến mục tiêu với sự chăm chỉ và kỷ luật.", hop:[1,4,5], khop:[3,11] },
+  { ten:"Bảo Bình", emoji:"♒", nd:[{m:1,d:20},{m:2,d:18}], tc:"Sáng tạo, độc lập, nhân đạo. Bạn tư duy khác biệt và luôn muốn thay đổi thế giới theo cách riêng.", hop:[4,5,9], khop:[0,7] },
+  { ten:"Song Ngư", emoji:"♓", nd:[{m:2,d:19},{m:3,d:20}], tc:"Lãng mạn, cảm xúc phong phú, giàu lòng trắc ẩn. Bạn nhạy cảm và có trực giác tuyệt vời.", hop:[3,6,10], khop:[5,8] },
+  { ten:"Bạch Dương", emoji:"♈", nd:[{m:3,d:21},{m:4,d:19}], tc:"Nhiệt huyết, mạnh mẽ, tiên phong. Bạn thích dẫn đầu và không ngại thử thách mới.", hop:[4,7,8], khop:[2,6] },
+  { ten:"Kim Ngưu", emoji:"♉", nd:[{m:4,d:20},{m:5,d:20}], tc:"Ổn định, đáng tin, yêu cái đẹp. Bạn kiên định và biết cách tận hưởng những điều tốt đẹp trong cuộc sống.", hop:[5,8,11], khop:[3,7] },
+  { ten:"Song Tử", emoji:"♊", nd:[{m:5,d:21},{m:6,d:20}], tc:"Hoạt bát, thông minh, linh hoạt. Bạn tò mò về mọi thứ và có khả năng giao tiếp xuất sắc.", hop:[0,6,9], khop:[2,11] },
+  { ten:"Cự Giải", emoji:"♋", nd:[{m:6,d:21},{m:7,d:22}], tc:"Tình cảm, chu đáo, bảo vệ người thân. Bạn gắn bó sâu sắc với gia đình và những người yêu quý.", hop:[1,2,10], khop:[3,9] },
+  { ten:"Sư Tử", emoji:"♌", nd:[{m:7,d:23},{m:8,d:22}], tc:"Tự tin, hào phóng, muốn tỏa sáng. Bạn sinh ra để lãnh đạo và truyền cảm hứng cho người khác.", hop:[0,3,11], khop:[1,4] },
+  { ten:"Xử Nữ", emoji:"♍", nd:[{m:8,d:23},{m:9,d:22}], tc:"Tỉ mỉ, cầu toàn, thực dụng. Bạn chú ý từng chi tiết nhỏ và luôn muốn mọi thứ hoàn hảo.", hop:[1,4,11], khop:[2,5] },
+  { ten:"Thiên Bình", emoji:"♎", nd:[{m:9,d:23},{m:10,d:22}], tc:"Hòa đồng, công bằng, yêu cái đẹp. Bạn tìm kiếm sự cân bằng và luôn cố gắng dung hòa mọi mâu thuẫn.", hop:[0,2,5], khop:[3,6] },
+  { ten:"Bọ Cạp", emoji:"♏", nd:[{m:10,d:23},{m:11,d:21}], tc:"Mạnh mẽ, bí ẩn, sâu sắc. Bạn đam mê và kiên quyết — một khi đã quyết tâm, không gì cản được bạn.", hop:[2,3,6], khop:[0,1] },
+  { ten:"Nhân Mã", emoji:"♐", nd:[{m:11,d:22},{m:12,d:21}], tc:"Yêu tự do, lạc quan, thích khám phá. Bạn luôn tìm kiếm ý nghĩa và chân lý trong cuộc sống.", hop:[1,3,7], khop:[4,8] }
+];
+
+function xacDinhCung(ngay, thang) {
+  for(let i=0;i<cuNgData.length;i++){
+    const c = cuNgData[i];
+    const d1 = c.nd[0], d2 = c.nd[1];
+    if((thang===d1.m&&ngay>=d1.d)||(thang===d2.m&&ngay<=d2.d)) return i;
+  }
+  return -1;
+}
+
+function xemCung() {
+  const ngay = parseInt(document.getElementById('z-ngay').value);
+  const thang = parseInt(document.getElementById('z-thang').value);
+  const el = document.getElementById('zodiac-result');
+  if(!ngay||!thang||ngay<1||ngay>31||thang<1||thang>12) {
+    el.innerHTML = `<div class="msg error">Vui lòng nhập ngày và tháng hợp lệ!</div>`; return;
+  }
+  const idx = xacDinhCung(ngay, thang);
+  if(idx < 0) { el.innerHTML = `<div class="msg error">Không xác định được cung!</div>`; return; }
+  const c = cuNgData[idx];
+  const hopTen = c.hop.map(i=>cuNgData[i].emoji+' '+cuNgData[i].ten);
+  const khopTen = c.khop.map(i=>cuNgData[i].emoji+' '+cuNgData[i].ten);
+  el.innerHTML = `
+    <div class="result-box">
+      <div class="result-emoji">${c.emoji}</div>
+      <div class="result-title">${c.ten}</div>
+      <div class="result-section"><h4>✦ Tính cách</h4><p>${c.tc}</p></div>
+      <div class="result-section"><h4>💚 Hợp với</h4>
+        <div class="compat-tags">${hopTen.map(t=>`<span class="tag good">${t}</span>`).join('')}</div>
+      </div>
+      <div class="result-section"><h4>⚡ Khắc với</h4>
+        <div class="compat-tags">${khopTen.map(t=>`<span class="tag bad">${t}</span>`).join('')}</div>
+      </div>
+    </div>`;
+  luuLichSu('Xem cung hoàng đạo: ' + c.ten);
+}
+
+/* =====================
+   THẦN SỐ HỌC
+===================== */
+
+const thanSoData = {
+  1: { tc:"Nhà lãnh đạo bẩm sinh, độc lập và tiên phong. Bạn có ý chí mạnh mẽ và không ngại đi tiên phong trong mọi lĩnh vực.", nam: ["Khởi đầu mới, năng lượng mạnh mẽ để bắt đầu các dự án.", "Xây dựng nền tảng, tập trung vào sự ổn định.", "Sáng tạo nở rộ, giao tiếp và kết nối.", "Làm việc chăm chỉ, xây dựng kết quả bền vững.", "Thay đổi và tự do, đón nhận cái mới.", "Tình yêu và gia đình, chú trọng mối quan hệ.", "Nội tâm và trí tuệ, thời gian suy ngẫm.", "Thành công vật chất, sự nghiệp phát triển.", "Hoàn thành chu kỳ, buông bỏ và tiến về phía trước."] },
+  2: { tc:"Nhạy cảm, hòa giải và hợp tác. Bạn có tài ngoại giao và khả năng kết nối người khác lại với nhau.", nam: ["Năm của những bước đi mới nhỏ nhưng ý nghĩa.","Cần sự kiên nhẫn trong các mối quan hệ.","Cơ hội mới xuất hiện, hãy nắm bắt.","Kỷ luật giúp bạn đạt được mục tiêu dài hạn.","Những bất ngờ thú vị đang chờ đón.","Thời gian dành cho tình cảm và gia đình.","Chiêm nghiệm và phát triển bản thân.","Công việc và tài chính khởi sắc.","Đúc kết bài học, chuẩn bị cho giai đoạn mới."] },
+  3: { tc:"Sáng tạo, vui vẻ và có tài biểu đạt. Bạn lan tỏa niềm vui và truyền cảm hứng cho người xung quanh.", nam: ["Những cơ hội bất ngờ xuất hiện.","Hợp tác mang lại kết quả tốt.","Năm toả sáng sáng tạo của bạn.","Cần nỗ lực, kết quả sẽ xứng đáng.","Mạo hiểm và khám phá điều mới.","Hài hoà trong cuộc sống cá nhân.","Dành thời gian học hỏi và phát triển.","Thành công đến từ sự kiên trì.","Kết thúc tốt đẹp, chuẩn bị bước tiếp."] },
+  4: { tc:"Thực tế, kỷ luật và đáng tin cậy. Bạn xây dựng mọi thứ trên nền tảng vững chắc và không bao giờ bỏ cuộc.", nam: ["Đặt nền móng vững chắc cho tương lai.","Kiên nhẫn là chìa khóa thành công.","Thể hiện bản thân và kết nối.","Làm việc chăm chỉ mang lại quả ngọt.","Đón nhận thay đổi với tinh thần thoải mái.","Tập trung vào các mối quan hệ quan trọng.","Thời gian tĩnh tâm và học hỏi.","Phần thưởng xứng đáng với công sức.","Kết thúc một chương, bắt đầu chương mới."] },
+  5: { tc:"Tự do, phiêu lưu và thích nghi. Bạn yêu sự đa dạng và luôn sẵn sàng trải nghiệm điều mới mẻ.", nam: ["Hành trình mới đầy phấn khích.","Cân bằng giữa tự do và trách nhiệm.","Sáng tạo và giao tiếp thăng hoa.","Xây dựng kế hoạch dài hạn.","Năm của sự thay đổi lớn và phiêu lưu.","Gia đình và tình yêu cần được chú trọng.","Khám phá chiều sâu bản thân.","Cơ hội tài chính mở ra.","Hoàn thành và bắt đầu lại."] },
+  6: { tc:"Chu đáo, có trách nhiệm và yêu thương. Bạn luôn quan tâm đến người khác và tạo ra sự hài hoà xung quanh.", nam: ["Xây dựng nền tảng yêu thương.","Đối thoại và hợp tác mang lại kết quả.","Tài năng nghệ thuật nở rộ.","Trách nhiệm với công việc và gia đình.","Những thay đổi tích cực trong cuộc sống.","Năm của tình yêu và sự chăm sóc.","Nội tâm sâu sắc, tìm kiếm sự thật.","Thành tựu trong công việc.","Kết thúc trọn vẹn, nhìn về phía trước."] },
+  7: { tc:"Trí tuệ, nội tâm và tâm linh. Bạn tìm kiếm sự thật sâu xa và luôn đặt câu hỏi về ý nghĩa cuộc sống.", nam: ["Năm tĩnh lặng và khám phá bản thân.","Trực giác dẫn đường, hãy lắng nghe.","Chia sẻ kiến thức và kết nối.","Xây dựng kế hoạch dựa trên trí tuệ.","Bứt phá ra ngoài vùng an toàn.","Mối quan hệ cần sự chú ý.","Năm của sự giác ngộ và phát triển tâm linh.","Thành công đến từ trí tuệ và kiên trì.","Tổng kết bài học quý giá."] },
+  8: { tc:"Tham vọng, quyết đoán và có khả năng lãnh đạo xuất sắc. Bạn sinh ra để thành công về vật chất và tinh thần.", nam: ["Năng lượng mạnh mẽ để bắt đầu.","Cộng tác mang lại cơ hội lớn.","Thể hiện năng lực và sáng tạo.","Làm việc thực chất, kết quả rõ ràng.","Cơ hội bất ngờ, hãy linh hoạt.","Cân bằng công việc và cuộc sống.","Suy ngẫm và lập chiến lược.","Năm của thành công và thịnh vượng.","Gặt hái thành quả, chuẩn bị bước mới."] },
+  9: { tc:"Nhân đạo, bao dung và có tầm nhìn xa. Bạn muốn cống hiến cho thế giới và truyền cảm hứng cho nhiều người.", nam: ["Khởi đầu đầy hy vọng.","Hòa giải và kết nối.","Sáng tạo và truyền cảm hứng.","Kiên trì với sứ mệnh của bạn.","Đón nhận những thay đổi lớn.","Chăm sóc bản thân và những người thân yêu.","Chiêm nghiệm sâu sắc về cuộc đời.","Thành tựu lớn chờ đợi bạn.","Hoàn thành chu kỳ, buông bỏ và trưởng thành."] }
+};
+
+function rutGon(n) { while(n>9){ let t=0; String(n).split('').forEach(d=>t+=+d); n=t; } return n; }
+
+function tinhThanSo() {
+  const ngay = parseInt(document.getElementById('n-ngay').value);
+  const thang = parseInt(document.getElementById('n-thang').value);
+  const nam = parseInt(document.getElementById('n-nam').value);
+  const el = document.getElementById('numerology-result');
+  if(!ngay||!thang||!nam||ngay<1||ngay>31||thang<1||thang>12||nam<1900) {
+    el.innerHTML = `<div class="msg error">Vui lòng nhập ngày tháng năm đầy đủ và hợp lệ!</div>`; return;
+  }
+  const soChuDao = rutGon(ngay+thang+rutGon(nam));
+  // Năm cá nhân = ngày + tháng + năm hiện tại
+  const namHT = new Date().getFullYear();
+  const namCaNhan = rutGon(ngay+thang+rutGon(namHT));
+  const data = thanSoData[soChuDao] || thanSoData[1];
+  const namMeaning = data.nam[namCaNhan-1] || "Năm đặc biệt với nhiều cơ hội mới.";
+  el.innerHTML = `
+    <div class="result-box">
+      <div class="result-emoji">🔢</div>
+      <div class="result-title">Số chủ đạo: ${soChuDao}</div>
+      <div class="result-section"><h4>✦ Tính cách</h4><p>${data.tc}</p></div>
+      <div class="result-section">
+        <h4>📅 Năm cá nhân ${namHT}: ${namCaNhan}</h4>
+        <p>${namMeaning}</p>
+      </div>
+    </div>`;
+  luuLichSu(`Thần số học: Số chủ đạo ${soChuDao}, Năm cá nhân ${namCaNhan}`);
+}
+
+/* =====================
+   TAROT
+===================== */
+
+const tarotAll = [
+  {ten:"The Fool",emoji:"🃏",y:{TinhCam:"Khởi đầu mới trong tình cảm, hãy mở lòng.",SuNghiep:"Cơ hội mới đang chờ, đừng ngại thử.",TienBac:"Chưa phải lúc đầu tư lớn, thận trọng.",HocTap:"Kiến thức mới đang chờ, hãy tò mò.",GiaDinh:"Không khí gia đình tươi mới và vui vẻ."}},
+  {ten:"The Magician",emoji:"🔮",y:{TinhCam:"Bạn có sức hút mạnh mẽ, hãy thể hiện.",SuNghiep:"Tài năng của bạn sẽ tỏa sáng sắp tới.",TienBac:"Khả năng tài chính đang phát triển tốt.",HocTap:"Bạn có năng lực để thành công, hãy tập trung.",GiaDinh:"Bạn là trụ cột, gia đình tin tưởng bạn."}},
+  {ten:"The High Priestess",emoji:"🌙",y:{TinhCam:"Hãy lắng nghe trực giác trong tình yêu.",SuNghiep:"Bí quyết thành công nằm trong nội tâm bạn.",TienBac:"Quan sát kỹ trước khi quyết định tài chính.",HocTap:"Kiến thức ẩn sâu — hãy đào sâu hơn.",GiaDinh:"Có điều chưa được nói trong gia đình."}},
+  {ten:"The Empress",emoji:"🌸",y:{TinhCam:"Tình yêu nở rộ, hãy nuôi dưỡng nó.",SuNghiep:"Sáng tạo mang lại thành công.",TienBac:"Dồi dào và phát triển về tài chính.",HocTap:"Môi trường học tập phù hợp giúp bạn thăng hoa.",GiaDinh:"Gia đình ấm áp, tràn đầy yêu thương."}},
+  {ten:"The Emperor",emoji:"👑",y:{TinhCam:"Mối quan hệ cần sự ổn định và cam kết.",SuNghiep:"Lãnh đạo và kiểm soát là điểm mạnh của bạn.",TienBac:"Quản lý tài chính chặt chẽ sẽ có kết quả tốt.",HocTap:"Kỷ luật và cấu trúc giúp bạn tiến xa.",GiaDinh:"Cần người đứng đầu vững chắc trong gia đình."}},
+  {ten:"The Lovers",emoji:"❤️",y:{TinhCam:"Tình yêu đẹp và sâu sắc đang đến.",SuNghiep:"Hợp tác và liên minh mang lại thành công.",TienBac:"Lựa chọn khôn ngoan về tài chính.",HocTap:"Chọn ngành bạn đam mê — đó là con đường đúng.",GiaDinh:"Sự hòa hợp và gắn kết trong gia đình."}},
+  {ten:"The Chariot",emoji:"⚡",y:{TinhCam:"Tình cảm đòi hỏi quyết tâm và hành động.",SuNghiep:"Tiến về phía trước, đừng để gì cản bước bạn.",TienBac:"Nỗ lực bây giờ sẽ mang lại kết quả lớn.",HocTap:"Thi cử sẽ có kết quả tốt nếu bạn kiên trì.",GiaDinh:"Cần đưa ra quyết định quan trọng cho gia đình."}},
+  {ten:"Strength",emoji:"🦁",y:{TinhCam:"Tình yêu cần sự kiên nhẫn và lòng trắc ẩn.",SuNghiep:"Bạn đủ mạnh để vượt qua mọi thách thức.",TienBac:"Kiên định sẽ giúp bạn vượt khó tài chính.",HocTap:"Khó khăn là bài học — bạn đủ sức vượt qua.",GiaDinh:"Mạnh mẽ và yêu thương là hai điều có thể cùng tồn tại."}},
+  {ten:"The Hermit",emoji:"🕯️",y:{TinhCam:"Cần thời gian một mình để hiểu lòng mình.",SuNghiep:"Hãy suy nghĩ kỹ trước khi đưa ra quyết định.",TienBac:"Tiết kiệm và thận trọng là chìa khóa lúc này.",HocTap:"Thời gian học một mình sẽ rất hiệu quả.",GiaDinh:"Hãy lắng nghe người lớn trong gia đình."}},
+  {ten:"Wheel of Fortune",emoji:"🎡",y:{TinhCam:"Vận may đang xoay chiều trong tình cảm.",SuNghiep:"Cơ hội bất ngờ sắp xuất hiện.",TienBac:"Vận tài chính đang thay đổi theo chiều tích cực.",HocTap:"Cơ hội học tập mới xuất hiện — hãy nắm bắt.",GiaDinh:"Thay đổi tốt đẹp đang đến với gia đình."}},
+  {ten:"The Star",emoji:"⭐",y:{TinhCam:"Hy vọng và chữa lành trong tình yêu.",SuNghiep:"Tương lai sự nghiệp đầy ánh sáng.",TienBac:"Tiền bạc sẽ đến khi bạn tin tưởng vào bản thân.",HocTap:"Niềm tin vào khả năng học tập của bạn.",GiaDinh:"Bình yên và hy vọng bao phủ gia đình bạn."}},
+  {ten:"The Sun",emoji:"☀️",y:{TinhCam:"Tình yêu rực rỡ, hạnh phúc và trong sáng.",SuNghiep:"Thành công và sự công nhận đang đến.",TienBac:"Thịnh vượng và dư dả về tài chính.",HocTap:"Kết quả học tập xuất sắc đang chờ bạn.",GiaDinh:"Gia đình vui vẻ, tràn ngập tiếng cười."}},
+  {ten:"Judgement",emoji:"🎺",y:{TinhCam:"Thời gian để đánh giá lại mối quan hệ.",SuNghiep:"Bước ngoặt quan trọng trong sự nghiệp.",TienBac:"Đưa ra quyết định tài chính lớn một cách sáng suốt.",HocTap:"Kết quả của sự nỗ lực học tập đang đến.",GiaDinh:"Giải quyết những vấn đề cũ trong gia đình."}},
+  {ten:"The World",emoji:"🌍",y:{TinhCam:"Tình yêu hoàn chỉnh và viên mãn.",SuNghiep:"Đạt đỉnh cao trong sự nghiệp.",TienBac:"Thành công tài chính toàn diện.",HocTap:"Hoàn thành xuất sắc một giai đoạn học tập.",GiaDinh:"Gia đình hạnh phúc và toàn vẹn."}}
+];
+
+let chuDeChon = null;
+let chuDeEmoji = null;
+let laChon = [];
+
+function chonChuDe(ten, emoji) {
+  chuDeChon = ten.replace(' ','');
+  chuDeEmoji = emoji;
+  laChon = [];
+  document.querySelectorAll('.topic-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('tarot-chude-display').style.display = 'block';
+  document.getElementById('tarot-result').innerHTML = '';
+  // Xáo bài và tạo 10 lá
+  let deck = [...tarotAll].sort(() => Math.random()-0.5).slice(0,10);
+  let html = '';
+  deck.forEach((card,i) => {
+    html += `<div class="tarot-pick" id="tp-${i}" onclick="chonLa(${i}, '${card.ten}', '${card.emoji}', '${(card.y[chuDeChon]||card.y.TinhCam).replace(/'/g,"\\'")}')">🌟</div>`;
+  });
+  document.getElementById('tarot-deck').innerHTML = html;
+  // lưu deck
+  window._tarotDeck = deck;
+}
+
+function chonLa(idx, ten, emoji, yNghia) {
+  if(laChon.length >= 3) return;
+  const el = document.getElementById('tp-'+idx);
+  if(el.classList.contains('picked')) return;
+  el.classList.add('picked');
+  el.innerHTML = emoji;
+  laChon.push({ten, emoji, yNghia, viTri: ['Quá khứ','Hiện tại','Tương lai'][laChon.length]});
+  if(laChon.length === 3) hienTarot();
+}
+
+function hienTarot() {
+  let html = `<p style="font-size:0.85rem;color:rgba(240,238,255,0.6);margin:20px 0 10px;letter-spacing:1px">✦ 3 lá bài của bạn về chủ đề ${chuDeEmoji} ${chuDeChon.replace('Tienbac','Tiền bạc')} ✦</p><div class="tarot-results">`;
+  laChon.forEach(l => {
+    html += `<div class="tarot-result-card">
+      <div class="t-emoji">${l.emoji}</div>
+      <div class="t-name">${l.ten}</div>
+      <div class="t-pos">${l.viTri}</div>
+      <div class="t-mean">${l.yNghia}</div>
+    </div>`;
+  });
+  html += '</div>';
+  document.getElementById('tarot-result').innerHTML = html;
+  luuLichSu(`Tarot (${chuDeChon}): ${laChon.map(l=>l.ten).join(', ')}`);
+}
+
+/* =====================
+   LỊCH SỬ
+===================== */
+
+function hienLichSu() {
+  const h = layLichSu();
+  const el = document.getElementById('history-content');
+  if(h.length === 0) { el.innerHTML = `<p style="color:rgba(240,238,255,0.4);text-align:center;padding:20px">Chưa có lịch sử nào.</p>`; return; }
+  el.innerHTML = `<ul class="history-list">${h.map(i=>`<li>${i}</li>`).join('')}</ul>`;
+}
+
+function xoaLichSu() {
+  if(!laySession()) return;
+  localStorage.removeItem('star_history_' + laySession());
+  hienLichSu();
+}
+
+/* =====================
+   SỰ KIỆN TRANG
+===================== */
+
+// Khi vào trang history thì load lịch sử
+const obs = new MutationObserver(() => {
+  if(document.getElementById('page-history').classList.contains('active')) hienLichSu();
+});
+obs.observe(document.getElementById('page-history'), {attributes:true, attributeFilter:['class']});
+
+// Auto login nếu còn session
+window.onload = function() {
+  if(laySession()) {
+    document.getElementById('menu-name').textContent = laySession();
+    goTo('page-menu');
+  }
+};
+
+/* =====================
+   SAO NỀN
+===================== */
+
+(function() {
+  const canvas = document.getElementById('starCanvas');
+  const ctx = canvas.getContext('2d');
+  let stars = [];
+
+  function resize() { canvas.width = innerWidth; canvas.height = innerHeight; }
+  resize();
+  window.addEventListener('resize', resize);
+
+  for(let i=0;i<200;i++) {
+    stars.push({ x:Math.random()*innerWidth, y:Math.random()*innerHeight, r:Math.random()*1.5+0.3, a:Math.random(), da:(Math.random()-0.5)*0.005, speed:Math.random()*0.08+0.02 });
+  }
+
+  function draw() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    stars.forEach(s => {
+      s.a += s.da; if(s.a<=0||s.a>=1) s.da*=-1;
+      s.y -= s.speed; if(s.y < 0) { s.y = canvas.height; s.x = Math.random()*canvas.width; }
+      ctx.beginPath();
+      ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+      ctx.fillStyle = `rgba(255,255,255,${s.a})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+</script>
+</body>
+</html>
